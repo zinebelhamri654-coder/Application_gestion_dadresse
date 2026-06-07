@@ -1,0 +1,40 @@
+Date: 30/5/2026
+Time: 13:1
+Phone Number: +212987654321
+Message: Bonjour, vos résultats sont disponibles. Veuillez nous contacter.
+--------------------
+Date: 30/5/2026
+Time: 13:3
+Phone Number: +212987654321
+Message: ffh
+--------------------
+Date: 30/5/2026
+Time: 13:5
+Phone Number: +212987654321
+Message: Bonjour, nous vous rappelons votre rendez-vous prévu. Veuillez confirmer.
+--------------------
+Date: 30/5/2026
+Time: 13:7
+Phone Number: +212771153338
+Message: Bonjour, votre rendez-vous est confirmé pour demain. Merci.
+--------------------
+Date: 30/5/2026
+Time: 13:11
+Phone Number: +212676696396
+Message: Bonjour, votre rendez-vous est confirmé pour demain. Merci.
+--------------------
+Date: 30/5/2026
+Time: 13:13
+Phone Number: +212676696396
+Message: Bonjour, votre rendez-vous est confirmé pour demain. Merci.
+--------------------
+Date: 30/5/2026
+Time: 13:13
+Phone Number: +212676696396
+Message: Bonjour, votre rendez-vous est confirmé pour demain. Merci.
+--------------------
+Date: 30/5/2026
+Time: 13:13
+Phone Number: +212676696396
+Message: Bonjour, votre rendez-vous est confirmé pour demain. Merci.
+--------------------

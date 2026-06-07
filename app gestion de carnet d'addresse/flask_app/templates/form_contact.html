@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} contact{% endblock %}
+{% block content %}
+<div style="max-width:480px;margin:0 auto;">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.4rem;">
+    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm btn-icon">←</a>
+    <h1 style="font-size:1.15rem;font-weight:600;">{{ action }} un contact</h1>
+  </div>
+  <div class="card" style="padding:1.6rem;">
+    <form method="POST" id="contactForm">
+      <div class="form-group">
+        <label>Nom <span style="color:var(--danger);">*</span></label>
+        <input type="text" name="nom" id="nom" value="{{ contact.nom if contact else '' }}" required autofocus>
+        <p class="err-msg" id="nom-err" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>Prénom <span style="color:var(--danger);">*</span></label>
+        <input type="text" name="prenom" id="prenom" value="{{ contact.prenom if contact else '' }}" required>
+        <p class="err-msg" id="prenom-err" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>Téléphone <span style="color:var(--danger);">*</span></label>
+        <input type="text" name="telephone" id="telephone" placeholder="0XXXXXXXXX" value="{{ contact.telephone if contact else '' }}" required>
+        <p class="err-msg" id="telephone-err" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>Email <span style="color:var(--danger);">*</span></label>
+        <input type="text" name="email" id="email" value="{{ contact.email if contact else '' }}" required>
+        <p class="err-msg" id="email-err" style="display:none;"></p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:1.2rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">
+          {{ '💾 Modifier' if action == 'Modifier' else '＋ Ajouter' }}
+        </button>
+        <a href="{{ url_for('index') }}" class="btn btn-ghost" style="justify-content:center;">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function setErr(id, msg) {
+  document.getElementById(id).classList.add('input-err');
+  document.getElementById(id).classList.remove('input-ok');
+  const e = document.getElementById(id+'-err');
+  e.textContent = msg; e.style.display = 'block';
+}
+function setOk(id) {
+  document.getElementById(id).classList.remove('input-err');
+  document.getElementById(id).classList.add('input-ok');
+  document.getElementById(id+'-err').style.display = 'none';
+}
+function vNom(val, id) {
+  val = val.trim();
+  if (!val) { setErr(id,'Champ obligatoire.'); return false; }
+  if (/\d/.test(val)) { setErr(id,'Les chiffres ne sont pas autorisés.'); return false; }
+  setOk(id); return true;
+}
+function vTel(val) {
+  val = val.trim();
+  if (!val) { setErr('telephone','Champ obligatoire.'); return false; }
+  const d = val.replace(/[\s\-]/g,'');
+  if (!/^\+?\d+$/.test(d)) { setErr('telephone','Chiffres uniquement.'); return false; }
+  const l = d.startsWith('+') ? d.length-1 : d.length;
+  if (l !== 10) { setErr('telephone',`10 chiffres requis (vous avez ${l}).`); return false; }
+  setOk('telephone'); return true;
+}
+function vEmail(val) {
+  val = val.trim();
+  if (!val) { setErr('email','Champ obligatoire.'); return false; }
+  if (!/^[\w.-]+@[\w.-]+\.\w{2,}$/.test(val)) { setErr('email','Format invalide (ex: nom@domaine.com).'); return false; }
+  setOk('email'); return true;
+}
+['nom','prenom'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function(){ vNom(this.value, id); });
+});
+document.getElementById('telephone').addEventListener('input', function(){ vTel(this.value); });
+document.getElementById('email').addEventListener('input', function(){ vEmail(this.value); });
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  const ok = vNom(document.getElementById('nom').value,'nom')
+           & vNom(document.getElementById('prenom').value,'prenom')
+           & vTel(document.getElementById('telephone').value)
+           & vEmail(document.getElementById('email').value);
+  if (!ok) e.preventDefault();
+});
+</script>
+{% endblock %}

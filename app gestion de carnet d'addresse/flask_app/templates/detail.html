@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.nom }} {{ contact.prenom }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <div class="d-flex align-items-center mb-4">
+                <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary me-3">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h5 class="mb-0"><i class="bi bi-person-circle text-primary"></i> Détail du contact</h5>
+            </div>
+
+            <div class="text-center mb-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+                     style="width:64px;height:64px;font-size:1.5rem;">
+                    {{ contact.prenom[0]|upper }}{{ contact.nom[0]|upper }}
+                </div>
+                <h5 class="mt-2 mb-0">{{ contact.nom }}, {{ contact.prenom }}</h5>
+            </div>
+
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item d-flex gap-3">
+                    <i class="bi bi-telephone text-primary mt-1"></i>
+                    <div>
+                        <div class="small text-muted">Téléphone</div>
+                        <a href="tel:{{ contact.telephone }}">{{ contact.telephone }}</a>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex gap-3">
+                    <i class="bi bi-envelope text-primary mt-1"></i>
+                    <div>
+                        <div class="small text-muted">Email</div>
+                        <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                    </div>
+                </li>
+            </ul>
+
+            <!-- Actions -->
+            <div class="d-flex flex-column gap-2">
+                <!-- Envoyer message (Partie 7) -->
+                <a href="{{ url_for('envoyer_message', cid=contact.id) }}"
+                   class="btn btn-success w-100">
+                    <i class="bi bi-send"></i> Envoyer un message
+                </a>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('modifier', cid=contact.id) }}" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <form method="POST" action="{{ url_for('supprimer', cid=contact.id) }}"
+                          onsubmit="return confirm('Supprimer ce contact ?');">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

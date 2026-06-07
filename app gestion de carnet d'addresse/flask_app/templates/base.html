@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Carnet d'Adresses{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0F1117; --surface:#1A1D27; --surface2:#22263A;
+      --border:#2E3350;
+      --blue:#6C8EFF;   --blue-h:#8AABFF;
+      --red:#FF5F6D;    --red-h:#ff3b4a;
+      --green:#3ECFA0;  --green-h:#2db88c;
+      --orange:#F4A261; --orange-h:#e76f3b;
+      --text:#E8EAF6; --muted:#7B84A3; --header:#13162B;
+    }
+    body { font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    header { background:var(--header); border-bottom:1px solid var(--border);
+             padding:0 2rem; height:58px; display:flex; align-items:center; justify-content:space-between; }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo-star { color:var(--blue); font-size:1.3rem; }
+    .logo-text { color:var(--text); font-size:1.05rem; font-weight:600; }
+    nav { display:flex; align-items:center; gap:.8rem; }
+    nav a { color:var(--muted); text-decoration:none; font-size:.88rem; transition:color .2s; }
+    nav a:hover { color:var(--blue); }
+    .nav-user { color:var(--green); font-size:.82rem; }
+    .btn-out { background:transparent; color:var(--muted); border:1px solid var(--border);
+               border-radius:6px; padding:5px 13px; font-size:.82rem; text-decoration:none; transition:all .2s; }
+    .btn-out:hover { border-color:var(--red); color:var(--red); }
+
+    /* ── nav links styled as the header bar color ── */
+    .nav-link-bar { color:var(--blue) !important; font-weight:600; }
+
+    main { max-width:960px; margin:2rem auto; padding:0 1.4rem; }
+    .flashes { list-style:none; margin-bottom:1.2rem; }
+    .flash { padding:10px 16px; border-radius:8px; font-size:.88rem; margin-bottom:8px; }
+    .flash.success { background:#0d3326; color:var(--green);  border:1px solid #1a5c40; }
+    .flash.danger  { background:#3a1218; color:var(--red);    border:1px solid #6b2030; }
+    .flash.warning { background:#3a2510; color:var(--orange); border:1px solid #6b4520; }
+    .flash.info    { background:#1a1f3a; color:var(--blue);   border:1px solid var(--border); }
+
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { background:var(--surface2); border-bottom:1px solid var(--border); }
+    th { padding:11px 16px; text-align:left; font-size:.72rem; color:var(--muted);
+         text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+    tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+    tbody tr:hover { background:var(--surface2); }
+    td { padding:12px 16px; font-size:.9rem; }
+    td.muted { color:var(--muted); }
+    td.mono  { color:var(--muted); font-family:monospace; }
+
+    /* ── Buttons ── */
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 16px;
+           border-radius:7px; border:none; font-size:.88rem; font-weight:600;
+           cursor:pointer; text-decoration:none; transition:background .2s; white-space:nowrap; }
+    .btn-blue   { background:var(--blue);   color:#fff; }
+    .btn-blue:hover   { background:var(--blue-h); }
+    .btn-red    { background:var(--red);    color:#fff; }
+    .btn-red:hover    { background:var(--red-h); }
+    .btn-green  { background:var(--green);  color:#fff; }
+    .btn-green:hover  { background:var(--green-h); }
+    .btn-orange { background:var(--orange); color:#fff; }
+    .btn-orange:hover { background:var(--orange-h); }
+    .btn-ghost  { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+    .btn-ghost:hover  { border-color:var(--blue); color:var(--blue); }
+    .btn-sm  { padding:5px 12px; font-size:.78rem; }
+    .btn-icon { padding:6px 9px; }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-group label { display:block; font-size:.73rem; font-weight:700; color:var(--muted);
+                        text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width:100%; padding:9px 13px; background:var(--surface2); color:var(--text);
+      border:1px solid var(--border); border-radius:7px; font-size:.92rem;
+      outline:none; transition:border-color .2s; font-family:inherit; resize:vertical; }
+    .form-group input:focus, .form-group textarea:focus { border-color:var(--blue); }
+    .input-ok  { border-color:var(--green) !important; }
+    .input-err { border-color:var(--red)   !important; }
+    .err-msg { color:var(--red); font-size:.78rem; margin-top:4px; }
+
+    .search-bar { display:flex; gap:8px; margin-bottom:1.2rem; }
+    .search-bar input { flex:1; padding:9px 14px; background:var(--surface); color:var(--text);
+                        border:1px solid var(--border); border-radius:7px; font-size:.9rem; outline:none; }
+    .search-bar input:focus { border-color:var(--blue); }
+
+    .avatar { width:40px; height:40px; border-radius:50%; background:var(--blue); color:#fff;
+              display:flex; align-items:center; justify-content:center;
+              font-size:.9rem; font-weight:700; flex-shrink:0; }
+    .contact-box { display:flex; align-items:center; gap:14px; padding:14px;
+                   background:var(--surface2); border-radius:8px; margin-bottom:1.4rem;
+                   border:1px solid var(--border); }
+    .contact-box-name { font-weight:600; margin-bottom:2px; }
+    .contact-box-sub  { color:var(--muted); font-size:.8rem; }
+    .quick-msg { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:1.2rem; }
+    .qbtn { background:var(--surface2); color:var(--muted); border:1px solid var(--border);
+            border-radius:6px; padding:5px 11px; font-size:.78rem; cursor:pointer; transition:all .2s; }
+    .qbtn:hover { border-color:var(--blue); color:var(--text); }
+    .empty { text-align:center; padding:3.5rem 1rem; color:var(--muted); }
+    .empty-icon { font-size:2.8rem; margin-bottom:.8rem; }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="{{ url_for('index') }}">
+    <span class="logo-star">✦</span>
+    <span class="logo-text">Carnet d'Adresses</span>
+  </a>
+  {% if session.admin %}
+  <nav>
+    <a href="{{ url_for('index') }}">Contacts</a>
+    <a href="{{ url_for('ajouter') }}">+ Ajouter</a>
+    <span class="nav-user">👤 {{ session.admin }}</span>
+    <a href="{{ url_for('logout') }}" class="btn-out">Déconnexion</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="flashes">
+      {% for cat, msg in messages %}
+      <li class="flash {{ cat }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

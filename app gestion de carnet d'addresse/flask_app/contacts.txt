@@ -1,0 +1,7 @@
+Elmrabet|Lina|0987654321|linaelmrabt@gmail.com
+Oumaima|El|1234567890|elouahaby@gmail.com
+El-Ouahaby|Kaoutar|0987654321|kaoutar@gmail.com
+El-Ouahaby|Oumaima|1234578958|oumaima@gmail.com
+Elhamri|Zineb|0764379275|zineb@gmail.com
+Haibi|Hanane|7346282075|hanane@gmail.com
+Yassin|Salma|2356830763|yassin@gmail.com

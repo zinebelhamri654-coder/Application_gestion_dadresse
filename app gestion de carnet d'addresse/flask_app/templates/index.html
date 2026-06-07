@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.3rem;flex-wrap:wrap;gap:10px;">
+  <div>
+    <h1 style="font-size:1.25rem;font-weight:600;">Contacts</h1>
+    <p style="color:var(--muted);font-size:.82rem;margin-top:2px;">{{ contacts|length }} contact(s)</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('export_csv') }}" class="btn btn-orange">Export CSV</a>
+    <a href="{{ url_for('ajouter') }}"    class="btn btn-blue">Ajouter</a>
+  </div>
+</div>
+
+<form method="GET" class="search-bar">
+  <input type="text" name="q" value="{{ recherche }}" placeholder="Rechercher nom, prénom, email, téléphone…">
+  <button type="submit" class="btn btn-orange btn-sm">Rechercher</button>
+  {% if recherche %}
+    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">Effacer</a>
+  {% endif %}
+</form>
+
+<div class="card" style="overflow:hidden;">
+  {% if contacts %}
+  <table>
+    <thead>
+      <tr>
+        <th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th>
+        <th style="text-align:center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in contacts %}
+      <tr>
+        <td>
+          <a href="{{ url_for('detail', cid=c.id) }}"
+             style="color:var(--blue);font-weight:600;text-decoration:none;">{{ c.nom }}</a>
+        </td>
+        <td>{{ c.prenom }}</td>
+        <td class="mono">{{ c.telephone }}</td>
+        <td class="muted">{{ c.email }}</td>
+        <td style="text-align:center;">
+          <div style="display:flex;gap:5px;justify-content:center;">
+            <a href="{{ url_for('modifier', cid=c.id) }}"
+               class="btn btn-green btn-sm">Modifier</a>
+            <a href="{{ url_for('envoyer_message', cid=c.id) }}"
+               class="btn btn-blue btn-sm">Message</a>
+            <form method="POST" action="{{ url_for('supprimer', cid=c.id) }}" style="display:inline;"
+                  onsubmit="return confirm('Supprimer {{ c.prenom }} {{ c.nom }} ?')">
+              <button type="submit" class="btn btn-red btn-sm">Supprimer</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📭</div>
+    {% if recherche %}
+      <p>Aucun résultat pour "<strong style="color:var(--text);">{{ recherche }}</strong>"</p>
+    {% else %}
+      <p>Aucun contact enregistré.</p>
+      <a href="{{ url_for('ajouter') }}" class="btn btn-blue" style="margin-top:1rem;">Ajouter un contact</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Message — {{ contact.prenom }} {{ contact.nom }}{% endblock %}
+{% block content %}
+
+<div style="max-width:520px;margin:0 auto;">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.4rem;">
+    <a href="{{ url_for('detail', cid=contact.id) }}" class="btn btn-ghost btn-sm btn-icon">←</a>
+    <h1 style="font-size:1.15rem;font-weight:600;">Envoyer un message</h1>
+  </div>
+
+  <!-- Contact info -->
+  <div class="contact-box">
+    <div class="avatar">{{ contact.prenom[0]|upper }}{{ contact.nom[0]|upper }}</div>
+    <div class="contact-box-info">
+      <div class="contact-box-name">{{ contact.nom }}, {{ contact.prenom }}</div>
+      <div class="contact-box-sub">✉ {{ contact.email }} &nbsp;|&nbsp; ☎ {{ contact.telephone }}</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display:flex;gap:0;margin-bottom:1.4rem;background:var(--surface2);border-radius:10px;padding:4px;">
+    <button onclick="showTab('email')" id="tab-email"
+      style="flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;
+             background:var(--accent);color:#fff;transition:all .2s;">
+      📧 Email
+    </button>
+    <button onclick="showTab('whatsapp')" id="tab-wa"
+      style="flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;
+             background:transparent;color:var(--muted);transition:all .2s;">
+      💬 WhatsApp
+    </button>
+  </div>
+
+  <!-- ══ FORM EMAIL ══ -->
+  <div id="panel-email">
+    <div class="card" style="padding:1.6rem;">
+      <div class="form-group">
+        <label>Sujet</label>
+        <input type="text" id="sujet-email" placeholder="Ex : Confirmation de rendez-vous">
+      </div>
+      <div style="margin-bottom:.8rem;">
+        <p style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Messages rapides</p>
+        <div class="quick-msg">
+          <button type="button" class="qbtn" onclick="setMsg('email','Bonjour, votre rendez-vous est confirmé pour demain. Merci.')">📅 Confirmation RDV</button>
+          <button type="button" class="qbtn" onclick="setMsg('email','Bonjour, nous vous rappelons votre rendez-vous prévu. Veuillez confirmer votre présence.')">🔔 Rappel RDV</button>
+          <button type="button" class="qbtn" onclick="setMsg('email','Bonjour, vos résultats sont disponibles. Veuillez nous contacter.')">📋 Résultats</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Message <span style="color:var(--danger);">*</span></label>
+        <textarea id="corps-email" rows="5" placeholder="Écrivez votre email ici…"></textarea>
+        <p class="err-msg" id="err-email" style="display:none;">Le message ne peut pas être vide.</p>
+      </div>
+      <button type="button" class="btn btn-primary"
+              style="width:100%;justify-content:center;margin-top:.4rem;"
+              onclick="envoyerEmail()">
+        📧 Envoyer l'email
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ FORM WHATSAPP ══ -->
+  <div id="panel-wa" style="display:none;">
+    <div class="card" style="padding:1.6rem;">
+      <div style="background:var(--surface2);border-radius:8px;padding:11px 14px;margin-bottom:1.2rem;border:1px solid var(--border);">
+        <p style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Numéro détecté</p>
+        <p style="font-family:monospace;font-size:1rem;margin-top:3px;color:var(--wa);">
+          {{ contact.telephone }}
+          {% if contact.telephone.startswith('0') %}
+          → +212{{ contact.telephone[1:] }}
+          {% endif %}
+        </p>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:4px;">WhatsApp Web doit être connecté dans votre navigateur.</p>
+      </div>
+      <div style="margin-bottom:.8rem;">
+        <p style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Messages rapides</p>
+        <div class="quick-msg">
+          <button type="button" class="qbtn" onclick="setMsg('wa','Bonjour, votre rendez-vous est confirmé pour demain. Merci.')">📅 Confirmation RDV</button>
+          <button type="button" class="qbtn" onclick="setMsg('wa','Bonjour, nous vous rappelons votre rendez-vous prévu. Veuillez confirmer.')">🔔 Rappel RDV</button>
+          <button type="button" class="qbtn" onclick="setMsg('wa','Bonjour, vos résultats sont disponibles. Veuillez nous contacter.')">📋 Résultats</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Message <span style="color:var(--danger);">*</span></label>
+        <textarea id="corps-wa" rows="5" placeholder="Écrivez votre message WhatsApp ici…"></textarea>
+        <p class="err-msg" id="err-wa" style="display:none;">Le message ne peut pas être vide.</p>
+      </div>
+      <button type="button" class="btn btn-wa"
+              style="width:100%;justify-content:center;margin-top:.4rem;"
+              onclick="envoyerWhatsApp()">
+        💬 Envoyer sur WhatsApp
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showTab(tab) {
+  const isEmail = tab === 'email';
+  document.getElementById('panel-email').style.display = isEmail ? 'block' : 'none';
+  document.getElementById('panel-wa').style.display    = isEmail ? 'none'  : 'block';
+  const tEmail = document.getElementById('tab-email');
+  const tWa    = document.getElementById('tab-wa');
+  tEmail.style.background = isEmail ? 'var(--accent)' : 'transparent';
+  tEmail.style.color      = isEmail ? '#fff'          : 'var(--muted)';
+  tWa.style.background    = isEmail ? 'transparent'   : 'var(--wa)';
+  tWa.style.color         = isEmail ? 'var(--muted)'  : '#fff';
+}
+
+function setMsg(panel, txt) {
+  document.getElementById('corps-' + panel).value = txt;
+}
+
+function showNotif(msg, couleur) {
+  couleur = couleur || '#22c55e';
+  const div = document.createElement('div');
+  div.textContent = msg;
+  div.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:' + couleur + ';color:#fff;padding:14px 28px;border-radius:10px;font-weight:600;z-index:9999;font-size:.95rem;box-shadow:0 4px 20px rgba(0,0,0,.3);';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 3500);
+}
+
+function envoyerEmail() {
+  const corps = document.getElementById('corps-email').value.trim();
+  const sujet = document.getElementById('sujet-email').value.trim();
+  if (!corps) {
+    document.getElementById('corps-email').classList.add('input-err');
+    document.getElementById('err-email').style.display = 'block';
+    return;
+  }
+  const lien = 'https://mail.google.com/mail/?view=cm'
+             + '&to=' + encodeURIComponent('{{ contact.email }}')
+             + '&su=' + encodeURIComponent(sujet)
+             + '&body=' + encodeURIComponent(corps);
+  const a = document.createElement('a');
+  a.href = lien;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  document.getElementById('corps-email').value = '';
+  document.getElementById('sujet-email').value = '';
+  showNotif('📧 Email envoyé avec succès à {{ contact.email }} ✅');
+}
+
+function envoyerWhatsApp() {
+  const corps = document.getElementById('corps-wa').value.trim();
+  if (!corps) {
+    document.getElementById('corps-wa').classList.add('input-err');
+    document.getElementById('err-wa').style.display = 'block';
+    return;
+  }
+  let numero = '{{ contact.telephone }}'.replace(/\s|-/g, '');
+  if (numero.startsWith('0')) numero = '212' + numero.substring(1);
+  numero = numero.replace('+', '');
+  const lien = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(corps);
+  const a = document.createElement('a');
+  a.href = lien;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  document.getElementById('corps-wa').value = '';
+  showNotif('💬 Message WhatsApp envoyé avec succès ✅', '#25d366');
+}
+
+// Clear erreur on input
+['email','wa'].forEach(p => {
+  document.getElementById('corps-' + p).addEventListener('input', function() {
+    this.classList.remove('input-err');
+    document.getElementById('err-' + p).style.display = 'none';
+  });
+});
+</script>
+{% endblock %}
